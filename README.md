@@ -1,0 +1,110 @@
+# anatero-kmp-analytics
+
+[![Maven Central](https://img.shields.io/maven-central/v/com.anatero.kmp/analytics?label=Maven%20Central)](https://central.sonatype.com/artifact/com.anatero.kmp/analytics)
+[![CI](https://github.com/anaterohq/anatero-kmp-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/anaterohq/anatero-kmp-analytics/actions/workflows/ci.yml)
+[![Kotlin](https://img.shields.io/badge/dynamic/toml?url=https://raw.githubusercontent.com/anaterohq/anatero-gradle-plugins/main/gradle/libs.versions.toml&query=%24.versions.kotlin&label=Kotlin&logo=kotlin&color=7F52FF)](https://kotlinlang.org)
+[![Platforms](https://img.shields.io/badge/platforms-android%2024%2B%20%7C%20iOS%20%7C%20JVM%20%7C%20wasm%20%7C%20js-lightgrey)](#install)
+[![API reference](https://javadoc.io/badge2/com.anatero.kmp/analytics/API%20reference.svg)](https://javadoc.io/doc/com.anatero.kmp/analytics)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+
+Typed events behind one consent gate, with a Mixpanel consumer, on Android, iOS, desktop and web.
+
+| Artifact | Package | What it holds |
+|---|---|---|
+| `com.anatero.kmp:analytics` | `com.anatero.kmp.analytics` | `AnalyticsEvent`, `AnalyticsReporter`, `AnalyticsConsumer`, the consent gate and `LogAnalyticsConsumer` |
+| `com.anatero.kmp:analytics-mixpanel` | `com.anatero.kmp.analytics.mixpanel` | `MixpanelAnalyticsConsumer` |
+| `com.anatero.kmp:analytics-testing` | `com.anatero.kmp.analytics.testing` | `RecordingAnalytics`, a consumer that records what it receives |
+
+## Why it exists
+
+Every app sends events to one or more services, only after the person agrees, with the same names on every platform. Without one API, each project wires each SDK by hand: its own consent flag and where to save it, its own fan-out loop, its own guard so one failing SDK doesn't stop the others, and its own test double. An agent writing that again reads the SDK docs and the project's code each time, and the consent gate is the part it most easily gets wrong.
+
+This library is that code once. There is no DI dependency, so it fits any app.
+
+Don't send names, emails or free text: ids only.
+
+## Install
+
+```kotlin
+kotlin.sourceSets {
+    commonMain.dependencies {
+        implementation("com.anatero.kmp:analytics:1.0.0")
+        implementation("com.anatero.kmp:analytics-mixpanel:1.0.0")
+    }
+    commonTest.dependencies {
+        implementation("com.anatero.kmp:analytics-testing:1.0.0")
+    }
+}
+```
+
+Targets: `android · iosArm64 · iosSimulatorArm64 · jvm · wasmJs · js`. `analytics` brings `com.anatero.kmp:settings` and `kotlinx-coroutines-core`. `analytics-mixpanel` sends through Mixpanel's official SDK on each platform, and brings it: [mixpanel-android](https://github.com/mixpanel/mixpanel-android) 8.14.0, [mixpanel-java](https://github.com/mixpanel/mixpanel-java) 1.13.1 on desktop, and the npm package [mixpanel-browser](https://github.com/mixpanel/mixpanel-js) 2.87.0 on the web.
+
+On iOS it calls [mixpanel-swift](https://github.com/mixpanel/mixpanel-swift) through a Swift bridge, which the app links. Add the package `https://github.com/mixpanel/mixpanel-swift` to the Xcode project at version 7.2.0 exactly (iOS 15 or later), with its `Mixpanel` library on the app target. Another version, or none, fails to link or crashes at launch.
+
+## Use
+
+Declare the app's events as types:
+
+```kotlin
+sealed interface TidepoolEvent : AnalyticsEvent {
+    data class TideSaved(val tideId: String) : TidepoolEvent {
+        override val name = "tide_saved"
+        override val params = mapOf("tide_id" to tideId)
+    }
+}
+```
+
+Make one reporter at startup and register its consumers. Build the list explicitly, then log the names that were wired:
+
+```kotlin
+val mixpanel = MixpanelAnalyticsConsumer(context, MixpanelConfig(token, MixpanelConfig.EU), logger) // Android
+val mixpanel = MixpanelAnalyticsConsumer(MixpanelConfig(token, MixpanelConfig.EU), logger)          // iOS, web
+val mixpanel = MixpanelAnalyticsConsumer(MixpanelConfig(token, MixpanelConfig.EU), logger, store)   // desktop
+
+val analytics = AnalyticsReporter(store, logger, listOf(LogAnalyticsConsumer(logger), mixpanel))
+logger.d("Startup", "Analytics consumers: ${analytics.consumerNames}")
+```
+
+`store` is the app's `Store` from `com.anatero.kmp:settings`: the consent choice is saved there. A consumer added later goes through `analytics.register(consumer)`. A blank Mixpanel token gives a consumer that sends nothing and logs why.
+
+Mixpanel's SDK starts when the reporter hands the consumer the saved consent: opted out unless it is granted, so nothing is sent or kept before the person agrees. Each SDK queues, batches and retries on its own, except on desktop, where mixpanel-java has no queue: the consumer keeps one in memory, and the device id in `store`. A revoked consent sends what is queued, then opts the SDK out. On Android and iOS that also deletes the person's Mixpanel profile, as those SDKs do; on the web, events batched in the last few seconds are dropped, since mixpanel-browser has no flush.
+
+Then:
+
+```kotlin
+if (analytics.consent.value == AnalyticsConsent.Unknown) showConsentDialog()
+analytics.grantConsent()                       // or revokeConsent()
+analytics.setUserId(user.id)                   // null after logout
+analytics.setEnvelope(mapOf("platform" to "web", "app_version" to version)) // added to every event from now on
+analytics.log(TidepoolEvent.TideSaved(tide.id))
+analytics.log(ScreenView.of(currentKey))       // named after the nav key's class
+Button(onClick = analytics.trackedClick(SaveClicked) { save() })
+```
+
+`setEnvelope` replaces the envelope set before, and an event's own param wins over an envelope property with the same key. The reporter keeps it across logout and consent changes, so after a logout set it again without what belonged to the person. Consumers and observers receive each event with the envelope already in its `params`: compare received events by `name` and `params`, not with the instance that was logged.
+
+To write a consumer for another service, implement `AnalyticsConsumer`: `log`, and optionally `setUserId`, `setUserProperties` and `onConsentChanged`, where it turns its SDK's own opt-out on or off.
+
+In tests, `RecordingAnalytics` keeps `events`, `names()`, `userIds`, `userProperties` and `consentChanges`:
+
+```kotlin
+@Test
+fun savingLogsTheTide() = runTest {
+    val recording = RecordingAnalytics()
+    val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
+    analytics.grantConsent()
+
+    TidesViewModel(analytics).handleEvent(SaveClicked("t1"))
+    runCurrent()
+
+    assertEquals(listOf("tide_saved"), recording.names())
+}
+```
+
+## Contribute
+
+```bash
+./gradlew check
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).

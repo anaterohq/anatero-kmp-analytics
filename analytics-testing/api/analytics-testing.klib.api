@@ -1,0 +1,29 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.anatero.kmp:analytics-testing>
+final class com.anatero.kmp.analytics.testing/RecordingAnalytics : com.anatero.kmp.analytics/AnalyticsConsumer { // com.anatero.kmp.analytics.testing/RecordingAnalytics|null[0]
+    constructor <init>(kotlin/String = ...) // com.anatero.kmp.analytics.testing/RecordingAnalytics.<init>|<init>(kotlin.String){}[0]
+
+    final val consentChanges // com.anatero.kmp.analytics.testing/RecordingAnalytics.consentChanges|{}consentChanges[0]
+        final fun <get-consentChanges>(): kotlin.collections/List<kotlin/Boolean> // com.anatero.kmp.analytics.testing/RecordingAnalytics.consentChanges.<get-consentChanges>|<get-consentChanges>(){}[0]
+    final val events // com.anatero.kmp.analytics.testing/RecordingAnalytics.events|{}events[0]
+        final fun <get-events>(): kotlin.collections/List<com.anatero.kmp.analytics/AnalyticsEvent> // com.anatero.kmp.analytics.testing/RecordingAnalytics.events.<get-events>|<get-events>(){}[0]
+    final val name // com.anatero.kmp.analytics.testing/RecordingAnalytics.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.anatero.kmp.analytics.testing/RecordingAnalytics.name.<get-name>|<get-name>(){}[0]
+    final val userIds // com.anatero.kmp.analytics.testing/RecordingAnalytics.userIds|{}userIds[0]
+        final fun <get-userIds>(): kotlin.collections/List<kotlin/String?> // com.anatero.kmp.analytics.testing/RecordingAnalytics.userIds.<get-userIds>|<get-userIds>(){}[0]
+    final val userProperties // com.anatero.kmp.analytics.testing/RecordingAnalytics.userProperties|{}userProperties[0]
+        final fun <get-userProperties>(): kotlin.collections/Map<kotlin/String, kotlin/Any> // com.anatero.kmp.analytics.testing/RecordingAnalytics.userProperties.<get-userProperties>|<get-userProperties>(){}[0]
+
+    final fun clear() // com.anatero.kmp.analytics.testing/RecordingAnalytics.clear|clear(){}[0]
+    final fun log(com.anatero.kmp.analytics/AnalyticsEvent) // com.anatero.kmp.analytics.testing/RecordingAnalytics.log|log(com.anatero.kmp.analytics.AnalyticsEvent){}[0]
+    final fun names(): kotlin.collections/List<kotlin/String> // com.anatero.kmp.analytics.testing/RecordingAnalytics.names|names(){}[0]
+    final fun onConsentChanged(kotlin/Boolean) // com.anatero.kmp.analytics.testing/RecordingAnalytics.onConsentChanged|onConsentChanged(kotlin.Boolean){}[0]
+    final fun setUserId(kotlin/String?) // com.anatero.kmp.analytics.testing/RecordingAnalytics.setUserId|setUserId(kotlin.String?){}[0]
+    final fun setUserProperties(kotlin.collections/Map<kotlin/String, kotlin/Any>) // com.anatero.kmp.analytics.testing/RecordingAnalytics.setUserProperties|setUserProperties(kotlin.collections.Map<kotlin.String,kotlin.Any>){}[0]
+}
