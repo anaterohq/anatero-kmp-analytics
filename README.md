@@ -11,9 +11,9 @@ Typed events behind one consent gate, with a Mixpanel consumer, on Android, iOS,
 
 | Artifact | Package | What it holds |
 |---|---|---|
-| `com.anatero.kmp:analytics` | `com.anatero.kmp.analytics` | `AnalyticsEvent`, `AnalyticsReporter`, `AnalyticsConsumer`, the consent gate and `LogAnalyticsConsumer` |
+| `com.anatero.kmp:analytics` | `com.anatero.kmp.analytics` | `AnalyticsEvent`, `AnalyticsRepository`, `AnalyticsConsumer`, the consent gate and `LogAnalyticsConsumer` |
 | `com.anatero.kmp:analytics-mixpanel` | `com.anatero.kmp.analytics.mixpanel` | `MixpanelAnalyticsConsumer` |
-| `com.anatero.kmp:analytics-testing` | `com.anatero.kmp.analytics.testing` | `RecordingAnalytics`, a consumer that records what it receives |
+| `com.anatero.kmp:analytics-testing` | `com.anatero.kmp.analytics.testing` | `FakeAnalyticsRepository`, which keeps what a test reported |
 
 ## Why it exists
 
@@ -54,20 +54,20 @@ sealed interface TidepoolEvent : AnalyticsEvent {
 }
 ```
 
-Make one reporter at startup and register its consumers. Build the list explicitly, then log the names that were wired:
+Make one repository at startup and register its consumers. Build the list explicitly, then log the names that were wired:
 
 ```kotlin
 val mixpanel = MixpanelAnalyticsConsumer(context, MixpanelConfig(token, MixpanelConfig.EU), logger) // Android
 val mixpanel = MixpanelAnalyticsConsumer(MixpanelConfig(token, MixpanelConfig.EU), logger)          // iOS, web
 val mixpanel = MixpanelAnalyticsConsumer(MixpanelConfig(token, MixpanelConfig.EU), logger, store)   // desktop
 
-val analytics = AnalyticsReporter(store, logger, listOf(LogAnalyticsConsumer(logger), mixpanel))
+val analytics = AnalyticsRepository(store, logger, listOf(LogAnalyticsConsumer(logger), mixpanel))
 logger.d("Startup", "Analytics consumers: ${analytics.consumerNames}")
 ```
 
-`store` is the app's `Store` from `com.anatero.kmp:settings`: the consent choice is saved there. A consumer added later goes through `analytics.register(consumer)`. A blank Mixpanel token gives a consumer that sends nothing and logs why.
+`AnalyticsRepository` is what ViewModels take, as it is: a use case around it only when the app adds a rule of its own. `store` is the app's `Store` from `com.anatero.kmp:settings`: the consent choice is saved there. A consumer added later goes through `analytics.register(consumer)`. A blank Mixpanel token gives a consumer that sends nothing and logs why.
 
-Mixpanel's SDK starts when the reporter hands the consumer the saved consent: opted out unless it is granted, so nothing is sent or kept before the person agrees. Each SDK queues, batches and retries on its own, except on desktop, where mixpanel-java has no queue: the consumer keeps one in memory, and the device id in `store`. A revoked consent sends what is queued, then opts the SDK out. On Android and iOS that also deletes the person's Mixpanel profile, as those SDKs do; on the web, events batched in the last few seconds are dropped, since mixpanel-browser has no flush.
+Mixpanel's SDK starts when the repository hands the consumer the saved consent: opted out unless it is granted, so nothing is sent or kept before the person agrees. Each SDK queues, batches and retries on its own, except on desktop, where mixpanel-java has no queue: the consumer keeps one in memory, and the device id in `store`. A revoked consent sends what is queued, then opts the SDK out. On Android and iOS that also deletes the person's Mixpanel profile, as those SDKs do; on the web, events batched in the last few seconds are dropped, since mixpanel-browser has no flush.
 
 Then:
 
@@ -81,23 +81,20 @@ analytics.log(ScreenView.of(currentKey))       // named after the nav key's clas
 Button(onClick = analytics.trackedClick(SaveClicked) { save() })
 ```
 
-`setEnvelope` replaces the envelope set before, and an event's own param wins over an envelope property with the same key. The reporter keeps it across logout and consent changes, so after a logout set it again without what belonged to the person. Consumers and observers receive each event with the envelope already in its `params`: compare received events by `name` and `params`, not with the instance that was logged.
+`setEnvelope` replaces the envelope set before, and an event's own param wins over an envelope property with the same key. The repository keeps it across logout and consent changes, so after a logout set it again without what belonged to the person. Consumers and observers receive each event with the envelope already in its `params`: compare received events by `name` and `params`, not with the instance that was logged.
 
 To write a consumer for another service, implement `AnalyticsConsumer`: `log`, and optionally `setUserId`, `setUserProperties` and `onConsentChanged`, where it turns its SDK's own opt-out on or off.
 
-In tests, `RecordingAnalytics` keeps `events`, `names()`, `userIds`, `userProperties` and `consentChanges`:
+In tests, `FakeAnalyticsRepository` keeps `events`, `names()`, `userIds`, `userProperties` and `envelope`, at once. It keeps every event whatever the consent, as it was logged:
 
 ```kotlin
 @Test
-fun savingLogsTheTide() = runTest {
-    val recording = RecordingAnalytics()
-    val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
-    analytics.grantConsent()
+fun savingLogsTheTide() {
+    val analytics = FakeAnalyticsRepository()
 
     TidesViewModel(analytics).handleEvent(SaveClicked("t1"))
-    runCurrent()
 
-    assertEquals(listOf("tide_saved"), recording.names())
+    assertEquals(listOf("tide_saved"), analytics.names())
 }
 ```
 

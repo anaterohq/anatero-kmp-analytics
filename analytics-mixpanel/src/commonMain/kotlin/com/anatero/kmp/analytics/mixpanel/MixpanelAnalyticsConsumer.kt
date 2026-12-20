@@ -8,14 +8,14 @@ import kotlin.concurrent.Volatile
 
 /**
  * The Mixpanel [com.anatero.kmp.analytics.AnalyticsConsumer]. Register it with the app's
- * [com.anatero.kmp.analytics.AnalyticsReporter]; nothing else should call Mixpanel.
+ * [com.anatero.kmp.analytics.AnalyticsRepository]; nothing else should call Mixpanel.
  *
  * Make it with the factory of the platform, each sending through Mixpanel's official SDK for it:
  * `MixpanelAnalyticsConsumer(context, config, logger)` on Android (mixpanel-android),
  * `MixpanelAnalyticsConsumer(config, logger)` on iOS (mixpanel-swift) and the web (mixpanel-browser), and
  * `MixpanelAnalyticsConsumer(config, logger, store)` on desktop (mixpanel-java).
  *
- * The SDK starts when the reporter hands the consumer the saved consent, as it does when the consumer is registered:
+ * The SDK starts when the repository hands the consumer the saved consent, as it does when the consumer is registered:
  * opted out unless consent is granted, so nothing is sent or kept before the person agrees. A revoked consent
  * sends what is queued and opts the SDK out, and a granted one opts it back in. A logout resets the identity.
  */

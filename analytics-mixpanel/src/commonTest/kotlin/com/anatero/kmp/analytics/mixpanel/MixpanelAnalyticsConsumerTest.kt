@@ -1,6 +1,6 @@
 package com.anatero.kmp.analytics.mixpanel
 
-import com.anatero.kmp.analytics.AnalyticsReporter
+import com.anatero.kmp.analytics.AnalyticsRepository
 import com.anatero.kmp.analytics.ScreenView
 import com.anatero.kmp.logger.Logger
 import com.anatero.kmp.settings.MemoryStore
@@ -78,13 +78,13 @@ class MixpanelAnalyticsConsumerTest {
     }
 
     @Test
-    fun theReporterStartsTheSdkWithTheSavedConsent() = runTest {
+    fun theRepositoryStartsTheSdkWithTheSavedConsent() = runTest {
         val store = MemoryStore()
-        AnalyticsReporter(store, Logger(), scope = backgroundScope).grantConsent()
+        AnalyticsRepository(store, Logger(), scope = backgroundScope).grantConsent()
         runCurrent()
         val mixpanel = FakeMixpanelClient()
 
-        val analytics = AnalyticsReporter(store, Logger(), listOf(MixpanelAnalyticsConsumer(mixpanel.starter)), backgroundScope)
+        val analytics = AnalyticsRepository(store, Logger(), listOf(MixpanelAnalyticsConsumer(mixpanel.starter)), backgroundScope)
         analytics.setUserId("u1")
         analytics.log(ScreenView("Tides"))
         runCurrent()
@@ -94,10 +94,10 @@ class MixpanelAnalyticsConsumerTest {
     }
 
     @Test
-    fun withoutSavedConsentTheReporterStartsTheSdkOptedOutAndSendsNothing() = runTest {
+    fun withoutSavedConsentTheRepositoryStartsTheSdkOptedOutAndSendsNothing() = runTest {
         val mixpanel = FakeMixpanelClient()
 
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(MixpanelAnalyticsConsumer(mixpanel.starter)), backgroundScope)
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(MixpanelAnalyticsConsumer(mixpanel.starter)), backgroundScope)
         analytics.setUserId("u1")
         analytics.log(ScreenView("Tides"))
         runCurrent()

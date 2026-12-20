@@ -1,6 +1,5 @@
 package com.anatero.kmp.analytics
 
-import com.anatero.kmp.analytics.testing.RecordingAnalytics
 import com.anatero.kmp.logger.Logger
 import com.anatero.kmp.settings.MemoryStore
 import kotlin.test.Test
@@ -11,7 +10,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class AnalyticsReporterTest {
+class AnalyticsRepositoryTest {
 
     private data class TideSaved(val tideId: String) : AnalyticsEvent {
         override val name = "tide_saved"
@@ -22,8 +21,8 @@ class AnalyticsReporterTest {
 
     @Test
     fun nothingIsSentBeforeConsent() = runTest {
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(recording), backgroundScope)
 
         analytics.log(TideSaved("t1"))
         analytics.setUserId("u1")
@@ -39,9 +38,9 @@ class AnalyticsReporterTest {
 
     @Test
     fun eventsGoToEveryConsumerAfterConsent() = runTest {
-        val first = RecordingAnalytics("first")
-        val second = RecordingAnalytics("second")
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(first), backgroundScope)
+        val first = RecordingConsumer("first")
+        val second = RecordingConsumer("second")
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(first), backgroundScope)
         analytics.register(second)
 
         analytics.grantConsent()
@@ -57,8 +56,8 @@ class AnalyticsReporterTest {
 
     @Test
     fun revokingStopsEvents() = runTest {
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(recording), backgroundScope)
 
         analytics.grantConsent()
         analytics.log(TideSaved("before"))
@@ -72,13 +71,13 @@ class AnalyticsReporterTest {
     }
 
     @Test
-    fun consentSurvivesANewReporterOnTheSameStore() = runTest {
+    fun consentSurvivesANewRepositoryOnTheSameStore() = runTest {
         val store = MemoryStore()
-        AnalyticsReporter(store, Logger(), scope = backgroundScope).grantConsent()
+        AnalyticsRepository(store, Logger(), scope = backgroundScope).grantConsent()
         runCurrent()
 
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(store, Logger(), listOf(recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(store, Logger(), listOf(recording), backgroundScope)
         analytics.log(TideSaved("t1"))
         runCurrent()
 
@@ -89,8 +88,8 @@ class AnalyticsReporterTest {
 
     @Test
     fun userSetWhileClosedIsHandedOverOnConsent() = runTest {
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(recording), backgroundScope)
 
         analytics.setUserId("u1")
         analytics.setUserProperties(mapOf("plan" to "free"))
@@ -108,8 +107,8 @@ class AnalyticsReporterTest {
             override val name = "failing"
             override fun log(event: AnalyticsEvent) = error("down")
         }
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(failing, recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(failing, recording), backgroundScope)
 
         analytics.grantConsent()
         analytics.log(TideSaved("t1"))
@@ -120,8 +119,8 @@ class AnalyticsReporterTest {
 
     @Test
     fun trackedClickLogsThenRuns() = runTest {
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(recording), backgroundScope)
         analytics.grantConsent()
         var clicked = false
 
@@ -135,7 +134,7 @@ class AnalyticsReporterTest {
     @Test
     fun anObserverSeesEveryEventAndWhetherItWasSent() = runTest {
         val seen = mutableListOf<Pair<String, Boolean>>()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(RecordingAnalytics()), backgroundScope)
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(RecordingConsumer()), backgroundScope)
         analytics.observe { event, sent -> seen += event.name to sent }
 
         analytics.log(ScreenView.of(Tides))
@@ -148,8 +147,8 @@ class AnalyticsReporterTest {
 
     @Test
     fun theEnvelopeIsAddedToEveryEvent() = runTest {
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(recording), backgroundScope)
         analytics.grantConsent()
 
         analytics.setEnvelope(mapOf("platform" to "web", "app_version" to "1.4.0"))
@@ -169,8 +168,8 @@ class AnalyticsReporterTest {
 
     @Test
     fun anEventsOwnParamWinsOverTheEnvelope() = runTest {
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(recording), backgroundScope)
         analytics.grantConsent()
 
         analytics.setEnvelope(mapOf("tide_id" to "from-envelope", "platform" to "web"))
@@ -182,8 +181,8 @@ class AnalyticsReporterTest {
 
     @Test
     fun aLaterEnvelopeReplacesTheOneBefore() = runTest {
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(recording), backgroundScope)
         analytics.grantConsent()
 
         analytics.setEnvelope(mapOf("platform" to "web", "team_id" to "team1"))
@@ -207,8 +206,8 @@ class AnalyticsReporterTest {
 
     @Test
     fun theEnvelopeIsKeptAcrossSignOutAndAConsentChange() = runTest {
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(recording), backgroundScope)
 
         analytics.setEnvelope(mapOf("platform" to "web"))
         analytics.grantConsent()
@@ -234,8 +233,8 @@ class AnalyticsReporterTest {
 
     @Test
     fun anEnvelopeSetWhileConsentIsRevokedAppliesOnceItIsGranted() = runTest {
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(recording), backgroundScope)
         analytics.grantConsent()
         analytics.revokeConsent()
 
@@ -250,7 +249,7 @@ class AnalyticsReporterTest {
     @Test
     fun anObserverSeesTheEnvelopeOnSentAndDroppedEvents() = runTest {
         val seen = mutableListOf<Pair<Map<String, Any>, Boolean>>()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(RecordingAnalytics()), backgroundScope)
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(RecordingConsumer()), backgroundScope)
         analytics.observe { event, sent -> seen += event.params to sent }
 
         analytics.setEnvelope(mapOf("platform" to "web"))
@@ -270,8 +269,8 @@ class AnalyticsReporterTest {
 
     @Test
     fun anEventLoggedBeforeTheEnvelopeDoesNotGetIt() = runTest {
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(recording), backgroundScope)
         analytics.grantConsent()
 
         analytics.log(TideSaved("before"))
@@ -290,8 +289,8 @@ class AnalyticsReporterTest {
 
     @Test
     fun changingTheMapAfterSettingItDoesNotChangeTheEnvelope() = runTest {
-        val recording = RecordingAnalytics()
-        val analytics = AnalyticsReporter(MemoryStore(), Logger(), listOf(recording), backgroundScope)
+        val recording = RecordingConsumer()
+        val analytics = AnalyticsRepository(MemoryStore(), Logger(), listOf(recording), backgroundScope)
         analytics.grantConsent()
         val properties = mutableMapOf<String, Any>("platform" to "web")
 

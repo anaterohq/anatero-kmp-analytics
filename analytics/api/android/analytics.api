@@ -34,23 +34,23 @@ public abstract interface class com/anatero/kmp/analytics/AnalyticsObserver {
 	public abstract fun logged (Lcom/anatero/kmp/analytics/AnalyticsEvent;Z)V
 }
 
-public final class com/anatero/kmp/analytics/AnalyticsReporter {
-	public fun <init> (Lcom/anatero/kmp/settings/Store;Lcom/anatero/kmp/logger/Logger;Ljava/util/List;Lkotlinx/coroutines/CoroutineScope;Ljava/lang/String;)V
-	public synthetic fun <init> (Lcom/anatero/kmp/settings/Store;Lcom/anatero/kmp/logger/Logger;Ljava/util/List;Lkotlinx/coroutines/CoroutineScope;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun getConsent ()Lkotlinx/coroutines/flow/StateFlow;
-	public final fun getConsumerNames ()Ljava/util/List;
-	public final fun grantConsent ()V
-	public final fun log (Lcom/anatero/kmp/analytics/AnalyticsEvent;)V
-	public final fun observe (Lcom/anatero/kmp/analytics/AnalyticsObserver;)V
-	public final fun register (Lcom/anatero/kmp/analytics/AnalyticsConsumer;)V
-	public final fun revokeConsent ()V
-	public final fun setEnvelope (Ljava/util/Map;)V
-	public final fun setUserId (Ljava/lang/String;)V
-	public final fun setUserProperties (Ljava/util/Map;)V
+public abstract interface class com/anatero/kmp/analytics/AnalyticsRepository {
+	public abstract fun getConsent ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getConsumerNames ()Ljava/util/List;
+	public abstract fun grantConsent ()V
+	public abstract fun log (Lcom/anatero/kmp/analytics/AnalyticsEvent;)V
+	public abstract fun observe (Lcom/anatero/kmp/analytics/AnalyticsObserver;)V
+	public abstract fun register (Lcom/anatero/kmp/analytics/AnalyticsConsumer;)V
+	public abstract fun revokeConsent ()V
+	public abstract fun setEnvelope (Ljava/util/Map;)V
+	public abstract fun setUserId (Ljava/lang/String;)V
+	public abstract fun setUserProperties (Ljava/util/Map;)V
 }
 
-public final class com/anatero/kmp/analytics/AnalyticsReporterKt {
-	public static final fun trackedClick (Lcom/anatero/kmp/analytics/AnalyticsReporter;Lcom/anatero/kmp/analytics/AnalyticsEvent;Lkotlin/jvm/functions/Function0;)Lkotlin/jvm/functions/Function0;
+public final class com/anatero/kmp/analytics/AnalyticsRepositoryKt {
+	public static final fun AnalyticsRepository (Lcom/anatero/kmp/settings/Store;Lcom/anatero/kmp/logger/Logger;Ljava/util/List;Lkotlinx/coroutines/CoroutineScope;Ljava/lang/String;)Lcom/anatero/kmp/analytics/AnalyticsRepository;
+	public static synthetic fun AnalyticsRepository$default (Lcom/anatero/kmp/settings/Store;Lcom/anatero/kmp/logger/Logger;Ljava/util/List;Lkotlinx/coroutines/CoroutineScope;Ljava/lang/String;ILjava/lang/Object;)Lcom/anatero/kmp/analytics/AnalyticsRepository;
+	public static final fun trackedClick (Lcom/anatero/kmp/analytics/AnalyticsRepository;Lcom/anatero/kmp/analytics/AnalyticsEvent;Lkotlin/jvm/functions/Function0;)Lkotlin/jvm/functions/Function0;
 }
 
 public final class com/anatero/kmp/analytics/LogAnalyticsConsumer : com/anatero/kmp/analytics/AnalyticsConsumer {

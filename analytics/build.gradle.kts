@@ -13,7 +13,6 @@ kotlin {
             api("com.anatero.kmp:logger:1.0.0")
         }
         commonTest.dependencies {
-            implementation(project(":analytics-testing"))
             implementation(anatero.kotlinx.coroutines.test)
         }
     }

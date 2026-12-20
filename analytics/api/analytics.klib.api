@@ -39,22 +39,20 @@ abstract interface com.anatero.kmp.analytics/AnalyticsEvent { // com.anatero.kmp
         open fun <get-params>(): kotlin.collections/Map<kotlin/String, kotlin/Any> // com.anatero.kmp.analytics/AnalyticsEvent.params.<get-params>|<get-params>(){}[0]
 }
 
-final class com.anatero.kmp.analytics/AnalyticsReporter { // com.anatero.kmp.analytics/AnalyticsReporter|null[0]
-    constructor <init>(com.anatero.kmp.settings/Store, com.anatero.kmp.logger/Logger, kotlin.collections/List<com.anatero.kmp.analytics/AnalyticsConsumer> = ..., kotlinx.coroutines/CoroutineScope = ..., kotlin/String = ...) // com.anatero.kmp.analytics/AnalyticsReporter.<init>|<init>(com.anatero.kmp.settings.Store;com.anatero.kmp.logger.Logger;kotlin.collections.List<com.anatero.kmp.analytics.AnalyticsConsumer>;kotlinx.coroutines.CoroutineScope;kotlin.String){}[0]
+abstract interface com.anatero.kmp.analytics/AnalyticsRepository { // com.anatero.kmp.analytics/AnalyticsRepository|null[0]
+    abstract val consent // com.anatero.kmp.analytics/AnalyticsRepository.consent|{}consent[0]
+        abstract fun <get-consent>(): kotlinx.coroutines.flow/StateFlow<com.anatero.kmp.analytics/AnalyticsConsent> // com.anatero.kmp.analytics/AnalyticsRepository.consent.<get-consent>|<get-consent>(){}[0]
+    abstract val consumerNames // com.anatero.kmp.analytics/AnalyticsRepository.consumerNames|{}consumerNames[0]
+        abstract fun <get-consumerNames>(): kotlin.collections/List<kotlin/String> // com.anatero.kmp.analytics/AnalyticsRepository.consumerNames.<get-consumerNames>|<get-consumerNames>(){}[0]
 
-    final val consent // com.anatero.kmp.analytics/AnalyticsReporter.consent|{}consent[0]
-        final fun <get-consent>(): kotlinx.coroutines.flow/StateFlow<com.anatero.kmp.analytics/AnalyticsConsent> // com.anatero.kmp.analytics/AnalyticsReporter.consent.<get-consent>|<get-consent>(){}[0]
-    final val consumerNames // com.anatero.kmp.analytics/AnalyticsReporter.consumerNames|{}consumerNames[0]
-        final fun <get-consumerNames>(): kotlin.collections/List<kotlin/String> // com.anatero.kmp.analytics/AnalyticsReporter.consumerNames.<get-consumerNames>|<get-consumerNames>(){}[0]
-
-    final fun grantConsent() // com.anatero.kmp.analytics/AnalyticsReporter.grantConsent|grantConsent(){}[0]
-    final fun log(com.anatero.kmp.analytics/AnalyticsEvent) // com.anatero.kmp.analytics/AnalyticsReporter.log|log(com.anatero.kmp.analytics.AnalyticsEvent){}[0]
-    final fun observe(com.anatero.kmp.analytics/AnalyticsObserver) // com.anatero.kmp.analytics/AnalyticsReporter.observe|observe(com.anatero.kmp.analytics.AnalyticsObserver){}[0]
-    final fun register(com.anatero.kmp.analytics/AnalyticsConsumer) // com.anatero.kmp.analytics/AnalyticsReporter.register|register(com.anatero.kmp.analytics.AnalyticsConsumer){}[0]
-    final fun revokeConsent() // com.anatero.kmp.analytics/AnalyticsReporter.revokeConsent|revokeConsent(){}[0]
-    final fun setEnvelope(kotlin.collections/Map<kotlin/String, kotlin/Any>) // com.anatero.kmp.analytics/AnalyticsReporter.setEnvelope|setEnvelope(kotlin.collections.Map<kotlin.String,kotlin.Any>){}[0]
-    final fun setUserId(kotlin/String?) // com.anatero.kmp.analytics/AnalyticsReporter.setUserId|setUserId(kotlin.String?){}[0]
-    final fun setUserProperties(kotlin.collections/Map<kotlin/String, kotlin/Any>) // com.anatero.kmp.analytics/AnalyticsReporter.setUserProperties|setUserProperties(kotlin.collections.Map<kotlin.String,kotlin.Any>){}[0]
+    abstract fun grantConsent() // com.anatero.kmp.analytics/AnalyticsRepository.grantConsent|grantConsent(){}[0]
+    abstract fun log(com.anatero.kmp.analytics/AnalyticsEvent) // com.anatero.kmp.analytics/AnalyticsRepository.log|log(com.anatero.kmp.analytics.AnalyticsEvent){}[0]
+    abstract fun observe(com.anatero.kmp.analytics/AnalyticsObserver) // com.anatero.kmp.analytics/AnalyticsRepository.observe|observe(com.anatero.kmp.analytics.AnalyticsObserver){}[0]
+    abstract fun register(com.anatero.kmp.analytics/AnalyticsConsumer) // com.anatero.kmp.analytics/AnalyticsRepository.register|register(com.anatero.kmp.analytics.AnalyticsConsumer){}[0]
+    abstract fun revokeConsent() // com.anatero.kmp.analytics/AnalyticsRepository.revokeConsent|revokeConsent(){}[0]
+    abstract fun setEnvelope(kotlin.collections/Map<kotlin/String, kotlin/Any>) // com.anatero.kmp.analytics/AnalyticsRepository.setEnvelope|setEnvelope(kotlin.collections.Map<kotlin.String,kotlin.Any>){}[0]
+    abstract fun setUserId(kotlin/String?) // com.anatero.kmp.analytics/AnalyticsRepository.setUserId|setUserId(kotlin.String?){}[0]
+    abstract fun setUserProperties(kotlin.collections/Map<kotlin/String, kotlin/Any>) // com.anatero.kmp.analytics/AnalyticsRepository.setUserProperties|setUserProperties(kotlin.collections.Map<kotlin.String,kotlin.Any>){}[0]
 }
 
 final class com.anatero.kmp.analytics/LogAnalyticsConsumer : com.anatero.kmp.analytics/AnalyticsConsumer { // com.anatero.kmp.analytics/LogAnalyticsConsumer|null[0]
@@ -95,4 +93,5 @@ final class com.anatero.kmp.analytics/ScreenView : com.anatero.kmp.analytics/Ana
     }
 }
 
-final fun (com.anatero.kmp.analytics/AnalyticsReporter).com.anatero.kmp.analytics/trackedClick(com.anatero.kmp.analytics/AnalyticsEvent, kotlin/Function0<kotlin/Unit>): kotlin/Function0<kotlin/Unit> // com.anatero.kmp.analytics/trackedClick|trackedClick@com.anatero.kmp.analytics.AnalyticsReporter(com.anatero.kmp.analytics.AnalyticsEvent;kotlin.Function0<kotlin.Unit>){}[0]
+final fun (com.anatero.kmp.analytics/AnalyticsRepository).com.anatero.kmp.analytics/trackedClick(com.anatero.kmp.analytics/AnalyticsEvent, kotlin/Function0<kotlin/Unit>): kotlin/Function0<kotlin/Unit> // com.anatero.kmp.analytics/trackedClick|trackedClick@com.anatero.kmp.analytics.AnalyticsRepository(com.anatero.kmp.analytics.AnalyticsEvent;kotlin.Function0<kotlin.Unit>){}[0]
+final fun com.anatero.kmp.analytics/AnalyticsRepository(com.anatero.kmp.settings/Store, com.anatero.kmp.logger/Logger, kotlin.collections/List<com.anatero.kmp.analytics/AnalyticsConsumer> = ..., kotlinx.coroutines/CoroutineScope = ..., kotlin/String = ...): com.anatero.kmp.analytics/AnalyticsRepository // com.anatero.kmp.analytics/AnalyticsRepository|AnalyticsRepository(com.anatero.kmp.settings.Store;com.anatero.kmp.logger.Logger;kotlin.collections.List<com.anatero.kmp.analytics.AnalyticsConsumer>;kotlinx.coroutines.CoroutineScope;kotlin.String){}[0]
