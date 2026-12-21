@@ -1,0 +1,35 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.anatero.kmp:analytics-testing>
+final class com.anatero.kmp.analytics.testing/FakeAnalyticsRepository : com.anatero.kmp.analytics/AnalyticsRepository { // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository|null[0]
+    constructor <init>(com.anatero.kmp.analytics/AnalyticsConsent = ...) // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.<init>|<init>(com.anatero.kmp.analytics.AnalyticsConsent){}[0]
+
+    final val consent // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.consent|{}consent[0]
+        final fun <get-consent>(): kotlinx.coroutines.flow/MutableStateFlow<com.anatero.kmp.analytics/AnalyticsConsent> // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.consent.<get-consent>|<get-consent>(){}[0]
+    final val consumerNames // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.consumerNames|{}consumerNames[0]
+        final fun <get-consumerNames>(): kotlin.collections/List<kotlin/String> // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.consumerNames.<get-consumerNames>|<get-consumerNames>(){}[0]
+    final val envelope // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.envelope|{}envelope[0]
+        final fun <get-envelope>(): kotlin.collections/Map<kotlin/String, kotlin/Any> // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.envelope.<get-envelope>|<get-envelope>(){}[0]
+    final val events // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.events|{}events[0]
+        final fun <get-events>(): kotlin.collections/List<com.anatero.kmp.analytics/AnalyticsEvent> // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.events.<get-events>|<get-events>(){}[0]
+    final val userIds // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.userIds|{}userIds[0]
+        final fun <get-userIds>(): kotlin.collections/List<kotlin/String?> // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.userIds.<get-userIds>|<get-userIds>(){}[0]
+    final val userProperties // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.userProperties|{}userProperties[0]
+        final fun <get-userProperties>(): kotlin.collections/Map<kotlin/String, kotlin/Any> // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.userProperties.<get-userProperties>|<get-userProperties>(){}[0]
+
+    final fun clear() // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.clear|clear(){}[0]
+    final fun grantConsent() // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.grantConsent|grantConsent(){}[0]
+    final fun log(com.anatero.kmp.analytics/AnalyticsEvent) // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.log|log(com.anatero.kmp.analytics.AnalyticsEvent){}[0]
+    final fun names(): kotlin.collections/List<kotlin/String> // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.names|names(){}[0]
+    final fun observe(com.anatero.kmp.analytics/AnalyticsObserver) // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.observe|observe(com.anatero.kmp.analytics.AnalyticsObserver){}[0]
+    final fun register(com.anatero.kmp.analytics/AnalyticsConsumer) // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.register|register(com.anatero.kmp.analytics.AnalyticsConsumer){}[0]
+    final fun revokeConsent() // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.revokeConsent|revokeConsent(){}[0]
+    final fun setEnvelope(kotlin.collections/Map<kotlin/String, kotlin/Any>) // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.setEnvelope|setEnvelope(kotlin.collections.Map<kotlin.String,kotlin.Any>){}[0]
+    final fun setUserId(kotlin/String?) // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.setUserId|setUserId(kotlin.String?){}[0]
+    final fun setUserProperties(kotlin.collections/Map<kotlin/String, kotlin/Any>) // com.anatero.kmp.analytics.testing/FakeAnalyticsRepository.setUserProperties|setUserProperties(kotlin.collections.Map<kotlin.String,kotlin.Any>){}[0]
+}

@@ -1,0 +1,28 @@
+public final class com/anatero/kmp/analytics/mixpanel/MixpanelAnalyticsConsumer : com/anatero/kmp/analytics/AnalyticsConsumer {
+	public fun getName ()Ljava/lang/String;
+	public fun log (Lcom/anatero/kmp/analytics/AnalyticsEvent;)V
+	public fun onConsentChanged (Z)V
+	public fun setUserId (Ljava/lang/String;)V
+	public fun setUserProperties (Ljava/util/Map;)V
+}
+
+public final class com/anatero/kmp/analytics/mixpanel/MixpanelAnalyticsConsumer_jvmKt {
+	public static final fun MixpanelAnalyticsConsumer (Lcom/anatero/kmp/analytics/mixpanel/MixpanelConfig;Lcom/anatero/kmp/logger/Logger;Lcom/anatero/kmp/settings/Store;)Lcom/anatero/kmp/analytics/mixpanel/MixpanelAnalyticsConsumer;
+	public static synthetic fun MixpanelAnalyticsConsumer$default (Lcom/anatero/kmp/analytics/mixpanel/MixpanelConfig;Lcom/anatero/kmp/logger/Logger;Lcom/anatero/kmp/settings/Store;ILjava/lang/Object;)Lcom/anatero/kmp/analytics/mixpanel/MixpanelAnalyticsConsumer;
+}
+
+public final class com/anatero/kmp/analytics/mixpanel/MixpanelConfig {
+	public static final field Companion Lcom/anatero/kmp/analytics/mixpanel/MixpanelConfig$Companion;
+	public static final field EU Ljava/lang/String;
+	public static final field INDIA Ljava/lang/String;
+	public static final field US Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getServerUrl ()Ljava/lang/String;
+	public final fun getToken ()Ljava/lang/String;
+	public final fun getUseIpForGeolocation ()Z
+}
+
+public final class com/anatero/kmp/analytics/mixpanel/MixpanelConfig$Companion {
+}
+

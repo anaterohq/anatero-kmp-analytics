@@ -1,0 +1,39 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.anatero.kmp:analytics-mixpanel>
+final class com.anatero.kmp.analytics.mixpanel/MixpanelAnalyticsConsumer : com.anatero.kmp.analytics/AnalyticsConsumer { // com.anatero.kmp.analytics.mixpanel/MixpanelAnalyticsConsumer|null[0]
+    final val name // com.anatero.kmp.analytics.mixpanel/MixpanelAnalyticsConsumer.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.anatero.kmp.analytics.mixpanel/MixpanelAnalyticsConsumer.name.<get-name>|<get-name>(){}[0]
+
+    final fun log(com.anatero.kmp.analytics/AnalyticsEvent) // com.anatero.kmp.analytics.mixpanel/MixpanelAnalyticsConsumer.log|log(com.anatero.kmp.analytics.AnalyticsEvent){}[0]
+    final fun onConsentChanged(kotlin/Boolean) // com.anatero.kmp.analytics.mixpanel/MixpanelAnalyticsConsumer.onConsentChanged|onConsentChanged(kotlin.Boolean){}[0]
+    final fun setUserId(kotlin/String?) // com.anatero.kmp.analytics.mixpanel/MixpanelAnalyticsConsumer.setUserId|setUserId(kotlin.String?){}[0]
+    final fun setUserProperties(kotlin.collections/Map<kotlin/String, kotlin/Any>) // com.anatero.kmp.analytics.mixpanel/MixpanelAnalyticsConsumer.setUserProperties|setUserProperties(kotlin.collections.Map<kotlin.String,kotlin.Any>){}[0]
+}
+
+final class com.anatero.kmp.analytics.mixpanel/MixpanelConfig { // com.anatero.kmp.analytics.mixpanel/MixpanelConfig|null[0]
+    constructor <init>(kotlin/String, kotlin/String = ..., kotlin/Boolean = ...) // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.<init>|<init>(kotlin.String;kotlin.String;kotlin.Boolean){}[0]
+
+    final val serverUrl // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.serverUrl|{}serverUrl[0]
+        final fun <get-serverUrl>(): kotlin/String // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.serverUrl.<get-serverUrl>|<get-serverUrl>(){}[0]
+    final val token // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.token|{}token[0]
+        final fun <get-token>(): kotlin/String // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.token.<get-token>|<get-token>(){}[0]
+    final val useIpForGeolocation // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.useIpForGeolocation|{}useIpForGeolocation[0]
+        final fun <get-useIpForGeolocation>(): kotlin/Boolean // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.useIpForGeolocation.<get-useIpForGeolocation>|<get-useIpForGeolocation>(){}[0]
+
+    final object Companion { // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.Companion|null[0]
+        final const val EU // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.Companion.EU|{}EU[0]
+            final fun <get-EU>(): kotlin/String // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.Companion.EU.<get-EU>|<get-EU>(){}[0]
+        final const val INDIA // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.Companion.INDIA|{}INDIA[0]
+            final fun <get-INDIA>(): kotlin/String // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.Companion.INDIA.<get-INDIA>|<get-INDIA>(){}[0]
+        final const val US // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.Companion.US|{}US[0]
+            final fun <get-US>(): kotlin/String // com.anatero.kmp.analytics.mixpanel/MixpanelConfig.Companion.US.<get-US>|<get-US>(){}[0]
+    }
+}
+
+final fun com.anatero.kmp.analytics.mixpanel/MixpanelAnalyticsConsumer(com.anatero.kmp.analytics.mixpanel/MixpanelConfig, com.anatero.kmp.logger/Logger): com.anatero.kmp.analytics.mixpanel/MixpanelAnalyticsConsumer // com.anatero.kmp.analytics.mixpanel/MixpanelAnalyticsConsumer|MixpanelAnalyticsConsumer(com.anatero.kmp.analytics.mixpanel.MixpanelConfig;com.anatero.kmp.logger.Logger){}[0]
