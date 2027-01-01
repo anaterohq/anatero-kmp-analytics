@@ -13,6 +13,7 @@ plugins {
 rootProject.name = "anatero-kmp-analytics"
 
 include(":analytics")
+include(":analytics-google")
 include(":analytics-mixpanel")
 include(":analytics-testing")
 

@@ -1,0 +1,24 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Alias: ios => [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.anatero.kmp:analytics-google>
+final class com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer : com.anatero.kmp.analytics/AnalyticsConsumer { // com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer|null[0]
+    final val name // com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer.name.<get-name>|<get-name>(){}[0]
+
+    final fun log(com.anatero.kmp.analytics/AnalyticsEvent) // com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer.log|log(com.anatero.kmp.analytics.AnalyticsEvent){}[0]
+    final fun onConsentChanged(kotlin/Boolean) // com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer.onConsentChanged|onConsentChanged(kotlin.Boolean){}[0]
+    final fun setUserId(kotlin/String?) // com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer.setUserId|setUserId(kotlin.String?){}[0]
+    final fun setUserProperties(kotlin.collections/Map<kotlin/String, kotlin/Any>) // com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer.setUserProperties|setUserProperties(kotlin.collections.Map<kotlin.String,kotlin.Any>){}[0]
+}
+
+// Targets: [ios]
+final fun com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer(com.anatero.kmp.logger/Logger): com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer // com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer|GoogleAnalyticsConsumer(com.anatero.kmp.logger.Logger){}[0]
+
+// Targets: [js, wasmJs]
+final fun com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer(kotlin/String, com.anatero.kmp.logger/Logger): com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer // com.anatero.kmp.analytics.google/GoogleAnalyticsConsumer|GoogleAnalyticsConsumer(kotlin.String;com.anatero.kmp.logger.Logger){}[0]

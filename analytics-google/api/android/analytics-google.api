@@ -1,0 +1,12 @@
+public final class com/anatero/kmp/analytics/google/GoogleAnalyticsConsumer : com/anatero/kmp/analytics/AnalyticsConsumer {
+	public fun getName ()Ljava/lang/String;
+	public fun log (Lcom/anatero/kmp/analytics/AnalyticsEvent;)V
+	public fun onConsentChanged (Z)V
+	public fun setUserId (Ljava/lang/String;)V
+	public fun setUserProperties (Ljava/util/Map;)V
+}
+
+public final class com/anatero/kmp/analytics/google/GoogleAnalyticsConsumer_androidKt {
+	public static final fun GoogleAnalyticsConsumer (Landroid/content/Context;Lcom/anatero/kmp/logger/Logger;)Lcom/anatero/kmp/analytics/google/GoogleAnalyticsConsumer;
+}
+

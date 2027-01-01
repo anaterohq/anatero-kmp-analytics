@@ -7,12 +7,13 @@
 [![API reference](https://javadoc.io/badge2/com.anatero.kmp/analytics/API%20reference.svg)](https://javadoc.io/doc/com.anatero.kmp/analytics)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-Typed events behind one consent gate, with a Mixpanel consumer, on Android, iOS, desktop and web.
+Typed events behind one consent gate, with Mixpanel and Google Analytics consumers, on Android, iOS, desktop and web.
 
 | Artifact | Package | What it holds |
 |---|---|---|
 | `com.anatero.kmp:analytics` | `com.anatero.kmp.analytics` | `AnalyticsEvent`, `AnalyticsRepository`, `AnalyticsConsumer`, the consent gate and `LogAnalyticsConsumer` |
 | `com.anatero.kmp:analytics-mixpanel` | `com.anatero.kmp.analytics.mixpanel` | `MixpanelAnalyticsConsumer` |
+| `com.anatero.kmp:analytics-google` | `com.anatero.kmp.analytics.google` | `GoogleAnalyticsConsumer` |
 | `com.anatero.kmp:analytics-testing` | `com.anatero.kmp.analytics.testing` | `FakeAnalyticsRepository`, which keeps what a test reported |
 
 ## Why it exists
@@ -40,6 +41,8 @@ kotlin.sourceSets {
 Targets: `android · iosArm64 · iosSimulatorArm64 · jvm · wasmJs · js`. `analytics` brings `com.anatero.kmp:settings` and `kotlinx-coroutines-core`. `analytics-mixpanel` sends through Mixpanel's official SDK on each platform, and brings it: [mixpanel-android](https://github.com/mixpanel/mixpanel-android) 8.14.0, [mixpanel-java](https://github.com/mixpanel/mixpanel-java) 1.13.1 on desktop, and the npm package [mixpanel-browser](https://github.com/mixpanel/mixpanel-js) 2.87.0 on the web.
 
 On iOS it calls [mixpanel-swift](https://github.com/mixpanel/mixpanel-swift) through a Swift bridge, which the app links. Add the package `https://github.com/mixpanel/mixpanel-swift` to the Xcode project at version 7.2.0 exactly (iOS 15 or later), with its `Mixpanel` library on the app target. Another version, or none, fails to link or crashes at launch.
+
+`analytics-google` is added the same way, `implementation("com.anatero.kmp:analytics-google:<version>")`, and is not in 1.0.0. See [Google Analytics](#google-analytics) for what the app adds.
 
 ## Use
 
@@ -82,6 +85,45 @@ Button(onClick = analytics.trackedClick(SaveClicked) { save() })
 ```
 
 `setEnvelope` replaces the envelope set before, and an event's own param wins over an envelope property with the same key. The repository keeps it across logout and consent changes, so after a logout set it again without what belonged to the person. Consumers and observers receive each event with the envelope already in its `params`: compare received events by `name` and `params`, not with the instance that was logged.
+
+### Google Analytics
+
+`analytics-google` sends the same events to Google Analytics (GA4), alone or beside Mixpanel:
+
+```kotlin
+val google = GoogleAnalyticsConsumer(context, logger)                         // Android
+val google = GoogleAnalyticsConsumer(logger)                                  // iOS
+val google = GoogleAnalyticsConsumer(measurementId, logger)                   // web
+val google = GoogleAnalyticsConsumer(measurementId, serverUrl, logger, store) // desktop
+```
+
+A consumer without what it needs sends nothing and logs why. Each platform needs something from the app:
+
+**Android.** This library doesn't bring Firebase, whose Analytics SDK is under Google's own licence. Add `com.google.firebase:firebase-analytics` (built against 24.0.0) and the app's `google-services.json` with its Gradle plugin. Firebase collects before any of the app's code runs, so turn that off in the manifest's `<application>`:
+
+```xml
+<meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+<meta-data android:name="google_analytics_automatic_screen_reporting_enabled" android:value="false" />
+```
+
+**iOS.** Add the package `https://github.com/firebase/firebase-ios-sdk` with its `FirebaseAnalytics` library and the `-ObjC` linker flag, add `GoogleService-Info.plist`, and call `FirebaseApp.configure()` before registering the consumer. Firebase is looked up when the app runs, so any version links. In `Info.plist`, set `FIREBASE_ANALYTICS_COLLECTION_ENABLED` and `FirebaseAutomaticScreenReportingEnabled` to `NO`.
+
+**Web.** Nothing to install: gtag.js is added to the page once consent is granted, never before. In the stream's settings, under Enhanced measurement, turn off "Page changes based on browser history events", or each screen counts twice. gtag.js sends the page's address, without its fragment, with every event: keep tokens and personal data out of it. A revoked consent stops gtag.js, and the cookies it set stay until they expire.
+
+**Desktop.** Google has no desktop SDK, and its Measurement Protocol needs an API secret that must not ship in an app. The consumer posts to `<serverUrl>/mp/collect?measurement_id=…` on the app's own server, which forwards the body to `https://www.google-analytics.com/mp/collect` with the same `measurement_id` and its `api_secret` added, and answers with the status it got. Use a web stream's measurement id. Time spent in the app is not measured, and location comes from the server's address.
+
+A `ScreenView` arrives as `screen_view` on Android and iOS, and as `page_view` with the screen's name as its title on the web and desktop, where Google Analytics has no screen view.
+
+Google Analytics drops what is over its limits without telling, so the consumer applies them first and logs a warning, once for each name:
+
+| | Left out | Cut |
+|---|---|---|
+| Events | Names over 40 characters, with anything but letters, digits and `_`, or reserved (`session_start`, `firebase_…`) | |
+| Parameters | The same for names, and those after the 25th (24th on desktop) | Values over 100 characters |
+| User properties | Names over 24 characters or reserved | Values over 36 characters |
+| User id | Over 256 characters | |
+
+Booleans are sent as the text `true` or `false`. On the web and desktop, consent covers analytics only and ads are always denied. On Android and iOS, Firebase's ads settings stay the app's.
 
 To write a consumer for another service, implement `AnalyticsConsumer`: `log`, and optionally `setUserId`, `setUserProperties` and `onConsentChanged`, where it turns its SDK's own opt-out on or off.
 
