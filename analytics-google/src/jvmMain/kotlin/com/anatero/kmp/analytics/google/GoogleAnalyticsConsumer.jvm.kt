@@ -9,7 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
 /**
- * The Google Analytics consumer on desktop, where Google has no SDK, through the Measurement Protocol, for the web
+ * The Google Analytics consumer on desktop, where Google has no SDK for the JVM, through the Measurement Protocol, for the web
  * stream [measurementId] (`G-…`).
  *
  * The protocol needs an API secret, which Google says to keep out of client code, so this sends to the app's own

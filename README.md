@@ -110,7 +110,7 @@ A consumer without what it needs sends nothing and logs why. Each platform needs
 
 **Web.** Nothing to install: gtag.js is added to the page once consent is granted, never before. In the stream's settings, under Enhanced measurement, turn off "Page changes based on browser history events", or each screen counts twice. gtag.js sends the page's address, without its fragment, with every event: keep tokens and personal data out of it. A revoked consent stops gtag.js, and the cookies it set stay until they expire.
 
-**Desktop.** Google has no desktop SDK, and its Measurement Protocol needs an API secret that must not ship in an app. The consumer posts to `<serverUrl>/mp/collect?measurement_id=…` on the app's own server, which forwards the body to `https://www.google-analytics.com/mp/collect` with the same `measurement_id` and its `api_secret` added, and answers with the status it got. Use a web stream's measurement id. Time spent in the app is not measured, and location comes from the server's address.
+**Desktop.** Google has no SDK for desktop apps on the JVM, and its Measurement Protocol needs an API secret that must not ship in an app. The consumer posts to `<serverUrl>/mp/collect?measurement_id=…` on the app's own server, which forwards the body to `https://www.google-analytics.com/mp/collect` with the same `measurement_id` and its `api_secret` added, and answers with the status it got. Use a web stream's measurement id. Time spent in the app is not measured, and location comes from the server's address.
 
 A `ScreenView` arrives as `screen_view` on Android and iOS, and as `page_view` with the screen's name as its title on the web and desktop, where Google Analytics has no screen view.
 

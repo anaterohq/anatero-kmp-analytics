@@ -43,9 +43,10 @@ internal class GoogleAnalyticsLimits(private val logger: Logger) {
         return accepted
     }
 
+    /** On Kotlin/JS every number but a [Long] is also a [Byte], so a [Double] is looked for first or it loses its decimals. */
     private fun Any.toParam(key: String): Any = when (this) {
-        is Byte, is Short, is Int, is Long -> (this as Number).toLong()
         is Float, is Double -> (this as Number).toDouble().takeIf { it.isFinite() } ?: toString()
+        is Byte, is Short, is Int, is Long -> (this as Number).toLong()
         else -> toString().cut(PARAM_VALUE, "parameter \"$key\"")
     }
 

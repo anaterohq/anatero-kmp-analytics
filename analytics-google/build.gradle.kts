@@ -29,3 +29,10 @@ kotlin {
         }
     }
 }
+
+// iOS's factory differs from the web's here. Linux can't build iOS and takes its API from the web's, so only macOS,
+// which builds every target, can check api/ or update it.
+tasks.named { it == "checkKotlinAbi" }.configureEach {
+    val isMac = System.getProperty("os.name").startsWith("Mac")
+    onlyIf("only macOS builds every target") { isMac }
+}
