@@ -1,0 +1,36 @@
+language = Objective-C
+package = com.anatero.kmp.analytics.google.firebase
+---
+#import <Foundation/Foundation.h>
+
+@interface NSObject (AnateroFirebase)
++ (id)defaultApp;
++ (void)logEventWithName:(NSString *)name parameters:(NSDictionary *)parameters;
++ (void)setUserID:(NSString *)userID;
++ (void)setUserPropertyString:(NSString *)value forName:(NSString *)name;
++ (void)setAnalyticsCollectionEnabled:(BOOL)enabled;
+@end
+
+static inline BOOL anateroFirebaseLinked(void) {
+    return NSClassFromString(@"FIRAnalytics") != nil && NSClassFromString(@"FIRApp") != nil;
+}
+
+static inline BOOL anateroFirebaseConfigured(void) {
+    return [NSClassFromString(@"FIRApp") defaultApp] != nil;
+}
+
+static inline void anateroFirebaseLog(NSString *name, NSDictionary *parameters) {
+    [NSClassFromString(@"FIRAnalytics") logEventWithName:name parameters:parameters];
+}
+
+static inline void anateroFirebaseSetUserId(NSString *_Nullable userId) {
+    [NSClassFromString(@"FIRAnalytics") setUserID:userId];
+}
+
+static inline void anateroFirebaseSetUserProperty(NSString *name, NSString *_Nullable value) {
+    [NSClassFromString(@"FIRAnalytics") setUserPropertyString:value forName:name];
+}
+
+static inline void anateroFirebaseSetEnabled(BOOL enabled) {
+    [NSClassFromString(@"FIRAnalytics") setAnalyticsCollectionEnabled:enabled];
+}
